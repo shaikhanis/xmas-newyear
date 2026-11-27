@@ -1,11 +1,8 @@
-
 <%@page import="com.thomascook.in.astra.cmssecurity.seo.Seo"%>
 <%@page import="com.thomascook.in.astra.cmssecurity.seo.SeoDao"%>
 <%@page import="com.thomascook.in.astra.cmssecurity.seo.HolidaysSrpSeo"%>
 <%@page import="com.thomascook.in.astra.cmssecurity.seo.FaqSection"%>
 <%@ page import="java.util.List"%>
-
-
 <%@page buffer="none" session="false" trimDirectiveWhitespaces="true" %><%--
 --%><%@ taglib prefix="cms" uri="http://www.opencms.org/taglib/cms" %><%--
 --%><%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %><%--
@@ -78,26 +75,16 @@
 	<cms:include file="../common/gtmHead.jsp"/>
    <cms:include file="../common/components/commonCSS.jsp" />
    <cms:include file="../common/components/commonJSNew.jsp" />
-
 <link rel="stylesheet" href="/css/tcHome/homePage.css">
-
-</head>
-<body class="home-page finalHometcHolidays">
-<cms:include file="../common/gtmBody.jsp"/>
-
 <style>
-/* Merry Christmas & Happy New Year floating services section.
-   Desktop keeps the 1958 x 918 shape and scales with its width.
-   All names use the "xn-" prefix so it never clashes with other banners. */
-
-@font-face { font-family: "XN Script"; src: url("fonts/pinyon-script-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "XN Script"; src: url("fonts/pinyon-script-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "XN Roman"; font-weight: 600; src: url("fonts/cinzel-latin-600-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "XN Label"; src: url("fonts/marcellus-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 
 .xmas-float {
   position: relative;
   width: 100%;
-  aspect-ratio: 1958 / 918;
+  aspect-ratio: 1958 / 850;
   overflow: hidden;
   background: #0B1D4A;
   color: #fff;
@@ -322,7 +309,7 @@
 
 /* Phones and small tablets: ornaments hang at staggered heights above the title. */
 @media (max-width: 760px) {
-  .xmas-float { aspect-ratio: 39 / 68; }
+  .xmas-float { aspect-ratio: 39 / 60; }
   .xn-center { top: 56%; width: 100%; }
   .xn-merry { font-size: 13.500cqw; }
   .xn-hny { margin-top: 0 !important; font-size: 5.200cqw; }
@@ -342,24 +329,19 @@
   .xn-glint { scale: .8; rotate: 45deg; opacity: .7; }
   .xn-body { transition: none; }
 }
+
 </style>
-
-
-
-
+</head>
+<body class="home-page finalHometcHolidays">
+<cms:include file="../common/gtmBody.jsp"/>
 
 	<!------Header, App Download & Login start from here------->
  <cms:include file="../common/components/headerNew.jsp"/>
     <!------Header, App Download & Login Ends from here------->
 
-
-
-
-
- <!-- Christmas & New Year floating services section.
-       Every class, id and keyframe uses the "xn-" prefix, so it can sit on the
-       same page as the Diwali banner without clashing. -->
-  <section class="xmas-float" id="xmas-float" aria-label="Merry Christmas and Happy New Year; Santa waves from a festive airplane and says Ho ho ho">
+<div id="app" class="tcHolidaysTheamData">
+</div>
+<section class="xmas-float" id="xmas-float" aria-label="Merry Christmas and Happy New Year; Santa waves from a festive airplane and says Ho ho ho">
     <canvas class="xn-canvas" aria-hidden="true"></canvas>
 
     <!-- Shared ornament shapes -->
@@ -412,7 +394,7 @@
     </div>
 
     <!-- Replace each # with the page link. -->
-    <a class="xn-orn xn-a" href="https://www.thomascook.in/holidays">
+    <a class="xn-orn xn-a" href=" /holidays">
       <span class="xn-sway">
         <i class="xn-rope"></i>
         <span class="xn-body">
@@ -422,7 +404,7 @@
         </span>
       </span>
     </a>
-    <a class="xn-orn xn-b xn-green" href="#">
+    <a class="xn-orn xn-b xn-green" href=" /flights">
       <span class="xn-sway">
         <i class="xn-rope"></i>
         <span class="xn-body">
@@ -432,7 +414,7 @@
         </span>
       </span>
     </a>
-    <a class="xn-orn xn-c xn-green" href="#">
+    <a class="xn-orn xn-c xn-green" href=" /foreign-exchange">
       <span class="xn-sway">
         <i class="xn-rope"></i>
         <span class="xn-body">
@@ -442,7 +424,7 @@
         </span>
       </span>
     </a>
-    <a class="xn-orn xn-d" href="#">
+    <a class="xn-orn xn-d" href=" /hotels">
       <span class="xn-sway">
         <i class="xn-rope"></i>
         <span class="xn-body">
@@ -453,8 +435,6 @@
       </span>
     </a>
   </section>
-
-
 <div class="tcHolidaysTheamData" id="hero_section-wrapper">
 	<c:set var="pageType" value="holidays" scope="request" />
 	<div class="hero_section" data-page-type="${pageType}">
@@ -912,137 +892,11 @@
 
 <!------Vendors Script CTA Section Start from here------->
 <div class="tcHolidaysTheamData ctaFormVendors">
-    <cms:include file="holidaysJSP/vendorScript.jsp"/>
+    <cms:include file="../common/vendors/vendorScript.jsp"/>
 </div>
 <!------Vendors Script CTA Section Ends from here------->
-
-
-
-</body>
-
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const visibleCount = 5;
-
-    function initFAQs() {
-
-        const faqItems = document.querySelectorAll("#faqAccordian .accordion-item");
-        const btnWrapper = document.querySelector(".loadmore_faq");
-        if (!btnWrapper) return;
-        const btn = btnWrapper.querySelector("a");
-
-        if (!faqItems.length) return;
-
-        if (faqItems.length <= visibleCount) {
-            btnWrapper.style.display = "none";
-            return;
-        }
-
-        faqItems.forEach((item, i) => {
-            if (i >= visibleCount) {
-                item.classList.add("hide-faq");
-            }
-        });
-
-        btnWrapper.style.display = "block";
-        btn.textContent = "Show More";
-    }
-
-    // Run after small delay (VERY IMPORTANT for dynamic JSP)
-    setTimeout(initFAQs, 300);
-
-    // Your function must remain global
-    window.fnLoadMoreFAQs = function (accordionId) {
-
-        const faqItems = document.querySelectorAll(accordionId + " .accordion-item");
-        const btn = document.querySelector(".loadmore_faq a");
-
-        const hiddenItems = document.querySelectorAll(
-            accordionId + " .accordion-item.hide-faq"
-        );
-
-        if (hiddenItems.length > 0) {
-            // SHOW ALL
-            hiddenItems.forEach(item => item.classList.remove("hide-faq"));
-            btn.textContent = "Less";
-        } 
-        else {
-            // SHOW ONLY 5 AGAIN
-            faqItems.forEach((item, i) => {
-                if (i >= visibleCount) {
-                    item.classList.add("hide-faq");
-                }
-            });
-            btn.textContent = "Show More";
-
-            document.getElementById("faqAccordian")
-                .scrollIntoView({ behavior: "smooth" });
-        }
-    };
-
-    /* Read-more / Read-less for SEO content (JS-only inline styles) */
-    (function initReadMore(){
-        const container = document.querySelector('.more_all_big.read-more-container');
-        const link = document.querySelector('.more-link');
-        if (!container || !link) return;
-
-        // desired collapsed height (px)
-        const COLLAPSED_HEIGHT = 59;
-
-        function applyCollapsed(collapsed){
-            if (collapsed) {
-                container.style.maxHeight = COLLAPSED_HEIGHT + 'px';
-                container.style.overflow = 'hidden';
-                link.textContent = 'read more';
-            } else {
-                container.style.maxHeight = '';
-                container.style.overflow = '';
-                link.textContent = 'Read less';
-            }
-        }
-
-        function updateVisibility(){
-            // If content fits within the collapsed area hide the link
-            if (container.scrollHeight <= COLLAPSED_HEIGHT + 8) {
-                link.parentElement.style.display = 'none';
-                // clear any inline styles
-                container.style.maxHeight = '';
-                container.style.overflow = '';
-                return;
-            }
-            link.parentElement.style.display = '';
-            // Start collapsed by default
-            applyCollapsed(true);
-        }
-
-        link.addEventListener('click', function(e){
-            e.preventDefault();
-            const isCollapsed = container.style.maxHeight && container.style.maxHeight !== '';
-            if (isCollapsed) {
-                // expand
-                applyCollapsed(false);
-            } else {
-                // collapse
-                applyCollapsed(true);
-                // scroll back to the container for better UX
-                const top = container.getBoundingClientRect().top + window.pageYOffset - 80;
-                window.scrollTo({ top: top, behavior: 'smooth' });
-            }
-        });
-
-        // Run after a short delay to allow server content to render
-        setTimeout(updateVisibility, 350);
-        // Also run on window resize
-        window.addEventListener('resize', function(){ setTimeout(updateVisibility, 120); });
-
-    })();
-
-});
-</script>
-
-<script>
-    /* Merry Christmas & Happy New Year floating services: background animation.
+  /* Merry Christmas & Happy New Year floating services: background animation.
    No libraries needed. Add this script after the section and it starts by itself.
    The service ornaments sway with CSS. This file draws the night sky, aurora,
    moon, shooting stars, light rays, New Year fireworks, the plane, the snowy
@@ -1053,7 +907,7 @@ document.addEventListener("DOMContentLoaded", function () {
 (function () {
   'use strict';
 
-  var W = 1958, H = 918, TAU = Math.PI * 2;
+  var W = 1958, H = 850, TAU = Math.PI * 2;
   var COLORS = ['#FFD45C', '#FF3B4E', '#3EE08A', '#7FD4FF', '#FFF7E6', '#C9A2FF', '#FF9ED1'];
   var GOLD = 0, RED = 1, ICE = 3, WHITE = 4;
 
@@ -2499,9 +2353,129 @@ document.addEventListener("DOMContentLoaded", function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-
 </script>
+</body>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const visibleCount = 5;
+
+    function initFAQs() {
+
+        const faqItems = document.querySelectorAll("#faqAccordian .accordion-item");
+        const btnWrapper = document.querySelector(".loadmore_faq");
+        if (!btnWrapper) return;
+        const btn = btnWrapper.querySelector("a");
+
+        if (!faqItems.length) return;
+
+        if (faqItems.length <= visibleCount) {
+            btnWrapper.style.display = "none";
+            return;
+        }
+
+        faqItems.forEach((item, i) => {
+            if (i >= visibleCount) {
+                item.classList.add("hide-faq");
+            }
+        });
+
+        btnWrapper.style.display = "block";
+        btn.textContent = "Show More";
+    }
+
+    // Run after small delay (VERY IMPORTANT for dynamic JSP)
+    setTimeout(initFAQs, 300);
+
+    // Your function must remain global
+    window.fnLoadMoreFAQs = function (accordionId) {
+
+        const faqItems = document.querySelectorAll(accordionId + " .accordion-item");
+        const btn = document.querySelector(".loadmore_faq a");
+
+        const hiddenItems = document.querySelectorAll(
+            accordionId + " .accordion-item.hide-faq"
+        );
+
+        if (hiddenItems.length > 0) {
+            // SHOW ALL
+            hiddenItems.forEach(item => item.classList.remove("hide-faq"));
+            btn.textContent = "Less";
+        } 
+        else {
+            // SHOW ONLY 5 AGAIN
+            faqItems.forEach((item, i) => {
+                if (i >= visibleCount) {
+                    item.classList.add("hide-faq");
+                }
+            });
+            btn.textContent = "Show More";
+
+            document.getElementById("faqAccordian")
+                .scrollIntoView({ behavior: "smooth" });
+        }
+    };
+
+    /* Read-more / Read-less for SEO content (JS-only inline styles) */
+    (function initReadMore(){
+        const container = document.querySelector('.more_all_big.read-more-container');
+        const link = document.querySelector('.more-link');
+        if (!container || !link) return;
+
+        // desired collapsed height (px)
+        const COLLAPSED_HEIGHT = 59;
+
+        function applyCollapsed(collapsed){
+            if (collapsed) {
+                container.style.maxHeight = COLLAPSED_HEIGHT + 'px';
+                container.style.overflow = 'hidden';
+                link.textContent = 'read more';
+            } else {
+                container.style.maxHeight = '';
+                container.style.overflow = '';
+                link.textContent = 'Read less';
+            }
+        }
+
+        function updateVisibility(){
+            // If content fits within the collapsed area hide the link
+            if (container.scrollHeight <= COLLAPSED_HEIGHT + 8) {
+                link.parentElement.style.display = 'none';
+                // clear any inline styles
+                container.style.maxHeight = '';
+                container.style.overflow = '';
+                return;
+            }
+            link.parentElement.style.display = '';
+            // Start collapsed by default
+            applyCollapsed(true);
+        }
+
+        link.addEventListener('click', function(e){
+            e.preventDefault();
+            const isCollapsed = container.style.maxHeight && container.style.maxHeight !== '';
+            if (isCollapsed) {
+                // expand
+                applyCollapsed(false);
+            } else {
+                // collapse
+                applyCollapsed(true);
+                // scroll back to the container for better UX
+                const top = container.getBoundingClientRect().top + window.pageYOffset - 80;
+                window.scrollTo({ top: top, behavior: 'smooth' });
+            }
+        });
+
+        // Run after a short delay to allow server content to render
+        setTimeout(updateVisibility, 350);
+        // Also run on window resize
+        window.addEventListener('resize', function(){ setTimeout(updateVisibility, 120); });
+
+    })();
+
+});
+</script>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script src="/js/tcHomeVue/homePagemin.js"></script>
 <script src="/js/tcHomeVue/instagram-section.js"></script>

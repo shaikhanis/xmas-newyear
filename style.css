@@ -6,6 +6,10 @@
 @font-face { font-family: "XN Roman"; font-weight: 600; src: url("fonts/cinzel-latin-600-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "XN Label"; src: url("fonts/marcellus-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 
+body{
+margin: 0;
+}
+
 .xmas-float {
   position: relative;
   width: 100%;
