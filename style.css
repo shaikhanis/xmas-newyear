@@ -1,0 +1,256 @@
+/* Merry Christmas & Happy New Year floating services section.
+   Desktop keeps the 1958 x 918 shape and scales with its width.
+   All names use the "xn-" prefix so it never clashes with other banners. */
+
+@font-face { font-family: "XN Script"; src: url("fonts/pinyon-script-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "XN Roman"; font-weight: 600; src: url("fonts/cinzel-latin-600-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "XN Label"; src: url("fonts/marcellus-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+
+.xmas-float {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1958 / 918;
+  overflow: hidden;
+  background: #0B1D4A;
+  color: #fff;
+  container-type: inline-size;
+}
+.xmas-float > * { --u: calc(100cqw / 1958); }
+
+.xn-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.xn-defs { position: absolute; width: 0; height: 0; }
+
+/* ---------- Title ---------- */
+
+.xn-center {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  z-index: 2;
+  width: calc(900 * var(--u));
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.xn-center h2,
+.xn-center p { margin: 0; }
+
+.xn-merry,
+.xn-hny,
+.xn-year {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.xn-merry {
+  padding: .1em .3em .12em;
+  white-space: nowrap;
+  font: 400 calc(134 * var(--u))/.95 "XN Script", "Snell Roundhand", "Brush Script MT", cursive;
+  background-image: linear-gradient(176deg, #FFFBEA 10%, #FFE6A0 45%, #F7C548 72%, #FFF1BE 100%);
+  filter: drop-shadow(0 calc(3 * var(--u)) calc(3 * var(--u)) rgba(3, 8, 32, .85)) drop-shadow(0 0 calc(26 * var(--u)) rgba(255, 205, 100, .5));
+}
+.xn-hny {
+  display: inline-flex;
+  align-items: center;
+  gap: .7em;
+  margin-top: calc(-8 * var(--u)) !important;
+  padding: .1em 0;
+  font: 600 calc(50 * var(--u))/1.1 "XN Roman", "Trajan Pro", Georgia, serif;
+  letter-spacing: .34em;
+  background-image: linear-gradient(180deg, #FFFFFF 20%, #DDEBFF 60%, #B9D3FF 100%);
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(3, 8, 32, .9)) drop-shadow(0 0 calc(18 * var(--u)) rgba(150, 200, 255, .45));
+}
+/* Gold rules with a diamond either side of "Happy New Year" */
+.xn-hny::before,
+.xn-hny::after {
+  content: "";
+  width: calc(90 * var(--u));
+  height: calc(10 * var(--u));
+  background:
+    linear-gradient(45deg, transparent 30%, #FFE08A 30% 70%, transparent 70%) 100% 50% / calc(10 * var(--u)) calc(10 * var(--u)) no-repeat,
+    linear-gradient(90deg, rgba(255, 224, 138, 0), #FFE08A) 0 50% / calc(100% - 14 * var(--u)) max(1px, calc(2 * var(--u))) no-repeat;
+}
+.xn-hny::after { transform: scaleX(-1); margin-left: -.34em; }
+
+.xn-year {
+  margin-top: calc(2 * var(--u)) !important;
+  padding: .02em 0 .04em .1em;
+  font: 600 calc(168 * var(--u))/1 "XN Roman", "Trajan Pro", Georgia, serif;
+  letter-spacing: .1em;
+  background-image: linear-gradient(105deg, #E9B949 0%, #FFF6D2 12%, #F7C948 24%, #B8862A 38%, #FFE9A6 50%, #E9B949 62%, #FFF6D2 74%, #F7C948 86%, #B8862A 100%);
+  background-size: 200% 100%;
+  filter: drop-shadow(0 calc(4 * var(--u)) calc(4 * var(--u)) rgba(3, 8, 32, .85)) drop-shadow(0 0 calc(30 * var(--u)) rgba(255, 200, 90, .55));
+  animation: xn-shine 6s linear infinite;
+}
+
+/* Four-point sparkles that wink around the title */
+.xn-glint {
+  position: absolute;
+  width: calc(44 * var(--u));
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #fff 0 12%, rgba(255, 236, 170, .9) 22%, rgba(255, 220, 130, 0) 62%);
+  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+  scale: 0;
+  animation: xn-wink 4.200s ease-in-out infinite;
+}
+.xn-g1 { top: 6%; left: 9%; }
+.xn-g2 { top: 30%; right: 4%; width: calc(32 * var(--u)); animation-delay: -1.100s; }
+.xn-g3 { bottom: 8%; left: 23%; width: calc(36 * var(--u)); animation-delay: -2.300s; }
+.xn-g4 { bottom: 26%; right: 21%; width: calc(28 * var(--u)); animation-delay: -3.200s; }
+
+/* ---------- Ornaments ----------
+   Service ornaments hang from the top on strings of fairy lights.
+   --r is the length of each string. */
+.xn-orn {
+  --r: 100;
+  position: absolute;
+  top: 0;
+  z-index: 3;
+  width: calc(200 * var(--u));
+  height: calc((var(--r) + 291) * var(--u));
+  color: #8B1023;
+  text-decoration: none;
+}
+.xn-green { color: #0B5134; }
+.xn-a { --r: 96; left: 7%; }
+.xn-b { --r: 70; right: 7%; }
+.xn-c { --r: 400; left: 18%; }
+.xn-d { --r: 372; right: 15.500%; }
+
+.xn-sway {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 50% 0;
+  animation: xn-sway 6.200s ease-in-out infinite;
+}
+.xn-b .xn-sway { animation-delay: -1.700s; animation-duration: 7s; }
+.xn-c .xn-sway { animation-delay: -3.200s; animation-duration: 8.400s; }
+.xn-d .xn-sway { animation-delay: -5s; animation-duration: 7.800s; }
+
+.xn-rope {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(20 * var(--u));
+  height: calc((var(--r) + 8) * var(--u));
+  margin-left: calc(-10 * var(--u));
+  background: linear-gradient(#E2B95A, #E2B95A) 50% 0 / max(1px, calc(1.6 * var(--u))) 100% no-repeat;
+}
+.xn-rope::before,
+.xn-rope::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle closest-side, #FFF9DE 0 22%, rgba(255, 214, 110, .75) 34%, rgba(255, 190, 80, 0) 100%) 50% 0 / 100% calc(38 * var(--u)) repeat-y;
+  animation: xn-twinkle 1.800s ease-in-out infinite;
+}
+/* Every other bulb is red or green, matching its ornament */
+.xn-rope::after {
+  background-image: radial-gradient(circle closest-side, #FFE3E3 0 22%, rgba(255, 70, 90, .8) 36%, rgba(255, 60, 80, 0) 100%);
+  background-position: 50% calc(19 * var(--u));
+  animation-delay: -.900s;
+}
+.xn-green .xn-rope::after {
+  background-image: radial-gradient(circle closest-side, #E3FFF0 0 22%, rgba(70, 230, 140, .8) 36%, rgba(60, 220, 130, 0) 100%);
+}
+
+.xn-body {
+  position: absolute;
+  top: calc(var(--r) * var(--u));
+  left: 0;
+  width: 100%;
+  aspect-ratio: 220 / 320;
+  display: block;
+  transform-origin: 50% 0;
+  transition: scale .3s ease;
+}
+.xn-body::before {               /* ornament light */
+  content: "";
+  position: absolute;
+  top: -12%;
+  left: -50%;
+  width: 200%;
+  height: 120%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 200, 110, .5), rgba(255, 170, 70, .16) 55%, rgba(255, 170, 70, 0));
+  animation: xn-glow 3.400s ease-in-out infinite;
+}
+.xn-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 calc(10 * var(--u)) calc(14 * var(--u)) rgba(2, 6, 26, .45)); }
+.xn-icon {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  width: 30%;
+  height: auto;
+  aspect-ratio: 1;
+  fill: currentColor;
+  transform: translateX(-50%);
+}
+.xn-name {
+  position: absolute;
+  top: 53%;
+  left: 0;
+  right: 0;
+  font: 400 calc(26 * var(--u))/1 "XN Label", Georgia, serif;
+  letter-spacing: .02em;
+  text-align: center;
+}
+.xn-orn:hover .xn-body,
+.xn-orn:focus-visible .xn-body { scale: 1.07; animation: xn-jingle .9s ease-in-out; }
+.xn-orn:hover .xn-body::before,
+.xn-orn:focus-visible .xn-body::before { animation-duration: 1s; }
+.xn-orn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+@keyframes xn-sway {
+  0%, 100% { rotate: -1.700deg; }
+  50% { rotate: 1.700deg; }
+}
+@keyframes xn-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .15; }
+}
+@keyframes xn-glow {
+  0%, 100% { opacity: .78; }
+  40% { opacity: 1; }
+  60% { opacity: .86; }
+}
+@keyframes xn-jingle {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: -6deg; }
+  40% { rotate: 5deg; }
+  60% { rotate: -3deg; }
+  80% { rotate: 1.500deg; }
+}
+@keyframes xn-shine {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@keyframes xn-wink {
+  0%, 62%, 100% { scale: 0; rotate: 0deg; opacity: 0; }
+  74% { scale: 1; rotate: 45deg; opacity: 1; }
+  86% { scale: .2; rotate: 90deg; opacity: .4; }
+}
+
+/* Phones and small tablets: ornaments hang at staggered heights above the title. */
+@media (max-width: 760px) {
+  .xmas-float { aspect-ratio: 39 / 68; }
+  .xn-center { top: 56%; width: 100%; }
+  .xn-merry { font-size: 13.500cqw; }
+  .xn-hny { margin-top: 0 !important; font-size: 5.200cqw; }
+  .xn-hny::before, .xn-hny::after { width: 7cqw; height: 1.600cqw; background-size: 1.600cqw 1.600cqw, calc(100% - 2.200cqw) 1px; }
+  .xn-year { font-size: 17cqw; }
+  .xn-glint { width: 6cqw; }
+  .xn-orn { --u: calc(100cqw / 830); }
+  .xn-a { --r: 30; left: 1%; }
+  .xn-c { --r: 250; left: 26%; }
+  .xn-d { --r: 30; left: auto; right: 26%; }
+  .xn-b { --r: 250; right: 1%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xn-sway, .xn-rope::before, .xn-rope::after, .xn-body::before, .xn-year, .xn-glint { animation: none; }
+  .xn-orn:hover .xn-body, .xn-orn:focus-visible .xn-body { animation: none; }
+  .xn-glint { scale: .8; rotate: 45deg; opacity: .7; }
+  .xn-body { transition: none; }
+}
