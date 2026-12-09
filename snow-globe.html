@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Holiday Season Banner: Snow Globe World</title>
+  <link rel="preload" href="fonts/pinyon-script-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="snow-globe.css">
+  <style>body { margin: 0; background: #fff; }</style>
+</head>
+<body>
+
+  <!-- ===== Holiday Season banner (Snow Globe World): copy from here ===== -->
+  <section class="sg" id="sg-holiday" aria-labelledby="sg-title">
+    <div class="sg-stage">
+      <canvas class="sg-canvas" aria-hidden="true"></canvas>
+      <div class="sg-shade" aria-hidden="true"></div>
+
+      <div class="sg-inner">
+        <div class="sg-content">
+          <p class="sg-eyebrow"><span class="sg-pulse" aria-hidden="true"></span>Festive Season Holidays</p>
+
+          <!-- data-sg-new is the text used from 1 to 15 January, after midnight has passed. -->
+          <h2 class="sg-title" id="sg-title">
+            <span class="sg-script"><span data-sg-new="Happy New Year">Merry Christmas</span><i class="sg-glint sg-g1" aria-hidden="true"></i><i class="sg-glint sg-g2" aria-hidden="true"></i><i class="sg-glint sg-g3" aria-hidden="true"></i></span>
+            <span class="sg-roman"><span data-sg-new="Welcome to">&amp; a Happy New Year</span> <span class="sg-year" data-sg-year>2027</span></span>
+          </h2>
+
+          <p class="sg-sub">The whole world, wrapped up for the holidays. Spin the globe, pick a city and spend this season somewhere magical.</p>
+
+          <!-- The year and countdown update themselves from the visitor's clock. -->
+          <div class="sg-count" role="timer" aria-label="Time left until the New Year">
+            <p class="sg-count-label">Countdown to <span data-sg-year>2027</span></p>
+            <div class="sg-tiles">
+              <div class="sg-tile"><span class="sg-num" data-sg="d">00</span><span class="sg-unit">Days</span></div>
+              <div class="sg-tile"><span class="sg-num" data-sg="h">00</span><span class="sg-unit">Hours</span></div>
+              <div class="sg-tile"><span class="sg-num" data-sg="m">00</span><span class="sg-unit">Mins</span></div>
+              <div class="sg-tile"><span class="sg-num" data-sg="s">00</span><span class="sg-unit">Secs</span></div>
+            </div>
+          </div>
+          <p class="sg-cheers">&#10022; <span><span data-sg-year>2027</span> is here. Start it with a journey.</span></p>
+
+          <div class="sg-actions">
+            <a class="sg-btn" href="/holidays">
+              <span>Explore Festive Holidays</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+
+          <nav class="sg-services" aria-label="Plan your trip">
+            <a href="/holidays">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="35" cy="11" r="6"/><path d="M4 44c8-6 32-6 40 0Z"/><path d="M19 41c1-9 3-16 7-23l2 1c-4 7-5 14-5 22Z"/><path d="M27 18c-5-6-12-6-17-2 6-1 11 0 16 3-6-1-11 2-13 7 4-4 9-6 14-6 3 3 4 7 4 11 2-5 2-9 0-12 5-1 9 1 12 4-1-5-6-8-12-7 3-2 7-2 10 0-4-4-10-3-14 2Z"/></svg>
+              <span>Holidays</span>
+            </a>
+            <a href="/flights">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="m44 5-1-1c-2-1-6 0-8 2l-8 8-20-5-3 3 16 9-9 9-7-1-2 2 8 5 5 8 2-2-1-7 9-9 9 16 3-3-5-20 8-8c2-2 3-5 4-6Z"/></svg>
+              <span>Flights</span>
+            </a>
+            <a href="/foreign-exchange">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="M24 4a20 20 0 1 1 0 40 20 20 0 0 1 0-40Zm-7 11v3h5.5c1.8 0 3.2.9 3.8 2.2H17v3h9.3c-.6 1.4-2 2.3-3.8 2.3H17v3.2L27.6 37h4.6L22.5 28.6c3.6-.4 6.4-2.6 7.1-5.4H31v-3h-1.4a6 6 0 0 0-1.3-2.2H31v-3Z"/></svg>
+              <span>Forex</span>
+            </a>
+            <a href="/hotels">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40V10h4v15h8a6 6 0 0 1 6-6h13a7 7 0 0 1 7 7v14h-4v-6H10v6Z"/><circle cx="16" cy="19" r="4.5"/></svg>
+              <span>Hotels</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="sg-world">
+          <!-- The globe is drawn on the canvas exactly over this square. -->
+          <div class="sg-slot" role="img" aria-label="A snow globe holding a turning Earth with the Sydney Opera House, the Taj Mahal, the Burj Khalifa, the Eiffel Tower, Big Ben and the Statue of Liberty"></div>
+
+          <!-- One link per landmark on the globe, in this order. Change the addresses or names here;
+               data-sg-label is the name on the gold tag shown when someone points at the landmark. -->
+          <nav class="sg-cities" aria-label="Explore festive destinations">
+            <a data-sg-city="0" data-sg-label="Australia" href="/holidays/international-tour-packages">Sydney</a>
+            <a data-sg-city="1" data-sg-label="India" href="/holidays/india-tour-packages">Agra</a>
+            <a data-sg-city="2" data-sg-label="Dubai" href="/holidays/international-tour-packages">Dubai</a>
+            <a data-sg-city="3" data-sg-label="Paris" href="/holidays/international-tour-packages">Paris</a>
+            <a data-sg-city="4" data-sg-label="London" href="/holidays/international-tour-packages">London</a>
+            <a data-sg-city="5" data-sg-label="New York" href="/holidays/international-tour-packages">New York</a>
+          </nav>
+
+          <p class="sg-hint" aria-hidden="true"><span class="sg-hint-fine">Drag to spin &middot; click to shake the snow</span><span class="sg-hint-touch">Swipe to spin &middot; tap or shake for snow</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ===== Holiday Season banner: copy to here ===== -->
+
+  <script src="snow-globe.js" defer></script>
+</body>
+</html>
