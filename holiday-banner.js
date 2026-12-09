@@ -304,6 +304,26 @@
     c.restore();
   }
 
+  // A soft curtain of northern light, built once from thin vertical strokes.
+  function auroraSprite(seed, low, high) {
+    var w = 1200, h = 360, c = sheet(w, h), x = c.getContext('2d'), r = seeded(seed);
+    var p1 = r() * TAU, p2 = r() * TAU, p3 = r() * TAU;
+    for (var i = 0; i < w; i += 2) {
+      var u = i / w, edge = Math.sin(u * Math.PI);
+      var base = h * 0.74 + Math.sin(u * 7 + p1) * 34 + Math.sin(u * 19 + p2) * 12;
+      var tall = 120 + Math.sin(u * 11 + p3) * 60 + Math.sin(u * 29 + p1) * 20;
+      var a = edge * (0.4 + 0.6 * Math.pow(Math.sin(u * 13 + p2) * 0.5 + 0.5, 2));
+      var g = x.createLinearGradient(0, base, 0, base - tall);
+      g.addColorStop(0, 'rgba(' + low + ',0)');
+      g.addColorStop(0.08, 'rgba(' + low + ',' + (0.55 * a).toFixed(3) + ')');
+      g.addColorStop(0.45, 'rgba(' + low + ',' + (0.2 * a).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + high + ',0)');
+      x.fillStyle = g;
+      x.fillRect(i, base - tall, 2, tall + 6);
+    }
+    return c;
+  }
+
   function flame(c, x, y, h, sway) {
     var w = h * 0.36;
     c.fillStyle = '#FF9A1F';
@@ -676,6 +696,10 @@
     var ptr = { x: 0, y: 0, tx: 0, ty: 0 };
     var n = LANDMARKS.length;
     var lit = new Float32Array(n), litTo = new Float32Array(n), label = new Float32Array(n).fill(-1);
+    var hov = new Float32Array(n), shown = new Float32Array(n), hover = -1, lastCheer = 0;
+    var skyFlash = 0, flashCol = GOLD, trail = { x: -99, y: -99 };
+    var AURORA = [auroraSprite(3, '110,255,190', '120,140,255'), auroraSprite(9, '90,220,255', '210,120,255')];
+    var spots = Array.prototype.slice.call(host.querySelectorAll('[data-hb-spot]'));
     var route = new Float32Array(n), routeA = new Float32Array(n);
     var seq = { phase: 'wait', i: -1, time: 0, wait: 1.1 };
     var CAPMAX = 1600, cap = QUALITY[quality].cap, head = 0;
@@ -718,6 +742,7 @@
       PW = wide ? clamp(W * 0.085, 120, 210) : clamp(W * 0.2, 80, 130);
       PH = PW * 56 / 150;
       layoutMarks();
+      placeSpots();
       paintSky();
       paintLand();
       paintQuay();
@@ -749,6 +774,27 @@
         var px = Math.floor(r() * img.width), py = Math.floor(r() * img.height);
         if (data[(py * img.width + px) * 4 + 3] > 200) e.sparks.push([px / dpr - e.dark.pad, py / dpr - e.dark.pad - e.h, r() * TAU]);
       }
+    }
+
+    // Each landmark is a real link: an invisible box over it, taken from the HTML.
+    function placeSpots() {
+      spots.forEach(function (a) {
+        var m = marks[+a.getAttribute('data-hb-spot')];
+        if (!m) { a.style.display = 'none'; return; }
+        m.spotText = (a.textContent || '').trim() || m.def.city;
+        var w = Math.max(m.w + 12, 44), h = m.h + 16;
+        a.style.cssText = 'left:' + (m.cx - w / 2).toFixed(1) + 'px;top:' + (m.top - 14).toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px';
+      });
+    }
+    function setHover(i) {
+      if (hover === i) return;
+      hover = i;
+      if (i >= 0 && running && performance.now() - lastCheer > 500) {
+        lastCheer = performance.now();
+        var m = marks[i];
+        launch(m.cx, cityBurstY(m), m.base - m.h * 0.6, 1);
+      }
+      if (!running) draw();
     }
 
     function paintSky() {
@@ -964,6 +1010,8 @@
       var reach = R * (k || 1) * rand(0.85, 1.1), count = clamp(Math.round(cap / 11), 60, 140), kind = Math.random(), i, a, s;
       var c1 = Math.floor(rand(0, COLORS.length)), c2 = Math.random() < 0.5 ? WHITE : GOLD;
       flashes.push({ x: x, y: y, life: 0.32, color: c1, r: reach * 1.25 });
+      skyFlash = Math.min(0.55, skyFlash + 0.25);
+      flashCol = c1;
       if (kind < 0.18) {                                        // willow: long gold fall
         for (i = 0; i < count; i++) {
           a = rand(0, TAU); s = Math.sqrt(Math.random()) * reach * 0.7;
@@ -1085,6 +1133,8 @@
       t += dt;
       ptr.x += (ptr.tx - ptr.x) * Math.min(1, dt * 2.5);
       ptr.y += (ptr.ty - ptr.y) * Math.min(1, dt * 2.5);
+      skyFlash = Math.max(0, skyFlash - dt * 1.3);
+      for (var hv = 0; hv < n; hv++) hov[hv] += ((hover === hv ? 1 : 0) - hov[hv]) * Math.min(1, dt * 6);
       updateSequence(dt);
       var wind = 10 + Math.sin(t * 0.23) * 14, i, k;
       for (i = 0; i < snow.length; i++) {
@@ -1277,22 +1327,23 @@
       ctx.globalAlpha = 1;
     }
 
-    function drawLabel(m, lt, lo) {
-      var a = smooth(lt / 0.35) * (1 - smooth((lt - 2.4) / 0.5));
+    function drawLabel(m, lt, lo, hot) {
+      var a = hot ? 1 : smooth(lt / 0.35) * (1 - smooth((lt - 2.4) / 0.5));
       if (a <= 0.01) return;
-      var fs = Math.round(clamp(9 + 5 * unit, 10, 15)), txt = '✦  Happy New Year, ' + m.def.city + '!';
+      var fs = Math.round(clamp(9 + 5 * unit, 10, 15));
+      var txt = hot ? 'Explore ' + m.spotText + '  \u2192' : '\u2726  Happy New Year, ' + m.def.city + '!';
       ctx.font = '600 ' + fs + 'px Poppins, "Segoe UI", system-ui, sans-serif';
       var pw = ctx.measureText(txt).width + fs * 1.8, ph = fs * 2.2;
       var x = clamp(m.cx + lo - pw / 2, 6, W - pw - 6), y = m.top - ph - 14 * unit - 6 + (1 - a) * 8;
       if (!wide) y = Math.max(y, cr.b + 2);
       ctx.globalAlpha = a;
-      ctx.fillStyle = 'rgba(6,18,48,.88)';
+      ctx.fillStyle = hot ? '#FFD45C' : 'rgba(6,18,48,.88)';
       rrect(ctx, x, y, pw, ph, ph / 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,214,120,.85)';
+      ctx.strokeStyle = hot ? '#FFF3C4' : 'rgba(255,214,120,.85)';
       ctx.lineWidth = 1;
       ctx.stroke();
-      ctx.fillStyle = '#FFE9A8';
+      ctx.fillStyle = hot ? '#2A1A00' : '#FFE9A8';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(txt, x + pw / 2, y + ph / 2 + 0.5);
@@ -1307,13 +1358,13 @@
       m = marks[2];                                             // Burj: aviation light always blinks
       sprite(GLOWS[RED], m.cx + lo, m.top + 2, 4 + 4 * unit, Math.sin(t * 3.2) > 0.55 ? 1 : 0.25);
       sprite(GLOWS[RED], marks[3].cx + lo, marks[3].top + 2, 3 + 3 * unit, Math.sin(t * 3.2 + 2) > 0.55 ? 0.9 : 0.2);
-      if ((a = lit[2]) > 0.02) {
+      if ((a = shown[2]) > 0.02) {
         var v = (t * 0.42) % 1, bw = m.w * (1 - v * 0.85) * 1.6;
         ctx.globalAlpha = a * 0.85 * Math.sin(v * Math.PI);
         ctx.drawImage(COOL, m.cx + lo - bw / 2, m.base - m.h * v * 0.92 - 10 * unit, bw, 20 * unit);
       }
       m = marks[3];
-      if ((a = lit[3]) > 0.02) {
+      if ((a = shown[3]) > 0.02) {
         m.sparks.forEach(function (s) {
           var tw = Math.pow(Math.max(0, Math.sin(t * 5 + s[2] * 7)), 14);
           if (tw > 0.05) sprite(GLINT, m.left + lo + s[0], m.base + s[1], 4 + 4 * unit, tw * a);
@@ -1339,9 +1390,9 @@
         ctx.restore();
       }
       m = marks[4];
-      if ((a = lit[4]) > 0.02) sprite(WARM, m.cx + lo, m.base - m.h * 0.675, m.w * 0.9, a * (0.55 + 0.1 * Math.sin(t * 2)));
+      if ((a = shown[4]) > 0.02) sprite(WARM, m.cx + lo, m.base - m.h * 0.675, m.w * 0.9, a * (0.55 + 0.1 * Math.sin(t * 2)));
       m = marks[0];
-      if ((a = lit[0]) > 0.02) {
+      if ((a = shown[0]) > 0.02) {
         var hue = Math.sin(t * 0.7) * 0.5 + 0.5;
         sprite(GLOWS[PINK], m.left + lo + m.w * 0.45, m.base - m.h * 0.55, m.w * 0.42, a * 0.16 * hue);
         sprite(GLOWS[BLUE], m.left + lo + m.w * 0.6, m.base - m.h * 0.5, m.w * 0.38, a * 0.16 * (1 - hue));
@@ -1349,12 +1400,12 @@
       ctx.globalCompositeOperation = 'source-over';
       m = marks[5];
       var tx = m.left + lo + m.w * 0.675, ty = m.base - m.h * 0.985, fl = 0.85 + 0.1 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23);
-      a = Math.max(0.35, lit[5]);
+      a = Math.max(0.35, shown[5]);
       ctx.globalCompositeOperation = 'lighter';
-      sprite(WARM, tx, ty - 3, (14 + 22 * lit[5]) * unit * fl, a);
+      sprite(WARM, tx, ty - 3, (14 + 22 * shown[5]) * unit * fl, a);
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = a;
-      flame(ctx, tx, ty, (7 + 5 * lit[5]) * unit * fl + 2, Math.sin(t * 5) * 0.8);
+      flame(ctx, tx, ty, (7 + 5 * shown[5]) * unit * fl + 2, Math.sin(t * 5) * 0.8);
       ctx.globalAlpha = 1;
     }
 
@@ -1399,10 +1450,10 @@
       ctx.globalCompositeOperation = 'lighter';
       var wh = H - horizon;
       marks.forEach(function (m, i) {
-        if (lit[i] < 0.03) return;
+        if (shown[i] < 0.03) return;
         for (var j = 0; j < 6; j++) {
           var yy = horizon + 4 + j * wh / 6.5, ww = m.w * (0.55 - j * 0.05) + 10;
-          ctx.globalAlpha = lit[i] * 0.3 * (0.55 + 0.45 * Math.sin(t * 3 + j * 1.7 + i));
+          ctx.globalAlpha = shown[i] * 0.3 * (0.55 + 0.45 * Math.sin(t * 3 + j * 1.7 + i));
           ctx.drawImage(WARM, m.cx + lo - ww / 2 + Math.sin(t * 2 + j) * 3, yy, ww, Math.max(2, wh / 14));
         }
       });
@@ -1450,9 +1501,11 @@
         ctx.drawImage(b.img, -48 * s, -4 * s, 96 * s, 112 * s);
         ctx.restore();
       });
-      var bulbs = garland.bulbs, r = wide ? 3.6 : 3;
+      var bulbs = garland.bulbs, r = wide ? 3.6 : 3, on = [];
       for (i = 0; i < bulbs.length; i++) {
-        var b = bulbs[i];
+        var b = bulbs[i], at = 0.25 + b.x / W * 1.1;          // bulbs switch on one by one at the start
+        on[i] = t >= at + 0.3 ? 1 : t < at ? 0 : (Math.sin(t * 60 + i) > 0 ? 1 : 0.2);
+        ctx.globalAlpha = 0.45 + 0.55 * on[i];
         ctx.fillStyle = '#1F2A24';
         ctx.fillRect(b.x - 1.6, b.y - 3, 3.2, 3);
         ctx.fillStyle = COLORS[b.c];
@@ -1462,8 +1515,8 @@
       }
       ctx.globalCompositeOperation = 'lighter';
       for (i = 0; i < bulbs.length; i++) {
-        var q = bulbs[i], on = 0.45 + 0.55 * Math.pow(Math.sin(t * 2.4 - q.p) * 0.5 + 0.5, 2);
-        sprite(GLOWS[q.c], q.x, q.y + r, r * 3.4, on);
+        var q = bulbs[i];
+        if (on[i]) sprite(GLOWS[q.c], q.x, q.y + r, r * 3.4, on[i] * (0.45 + 0.55 * Math.pow(Math.sin(t * 2.4 - q.p) * 0.5 + 0.5, 2)));
       }
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
@@ -1472,12 +1525,19 @@
     function draw() {
       if (!sky) return;
       var i, lo = -ptr.x * 12, so = -ptr.x * 6;
+      for (i = 0; i < n; i++) shown[i] = Math.max(lit[i], hov[i]);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       ctx.drawImage(sky, -M + so, -M - ptr.y * 4, W + M * 2, H + M * 2);
 
       ctx.globalCompositeOperation = 'lighter';
+      drawAurora();
+      if (skyFlash > 0.01) {                                    // fireworks light up the sky
+        ctx.globalAlpha = skyFlash * 0.16;
+        ctx.fillStyle = COLORS[flashCol];
+        ctx.fillRect(0, 0, W, horizon);
+      }
       glints.forEach(function (g) {
         var a = Math.pow(Math.max(0, Math.sin(t * g.w + g.p)), 8);
         if (a > 0.02) sprite(GLINT, g.x + so, g.y, g.s, a);
@@ -1498,7 +1558,7 @@
         sprite(GLINT, shoot.x, shoot.y, 13, sa);
       }
       marks.forEach(function (m, k) {                           // halo behind lit landmarks
-        if (lit[k] > 0.02) sprite(WARM, m.cx + lo, m.base - m.h * 0.3, Math.max(m.w, m.h * 0.6) * 0.95, lit[k] * 0.5);
+        if (shown[k] > 0.02) sprite(WARM, m.cx + lo, m.base - m.h * 0.3, Math.max(m.w, m.h * 0.6) * (0.95 + hov[k] * 0.3), shown[k] * 0.5 + hov[k] * 0.3);
       });
       ctx.globalCompositeOperation = 'source-over';
 
@@ -1527,8 +1587,8 @@
 
       ctx.drawImage(land, -M + lo, 0, W + M * 2, horizon + 4);
       marks.forEach(function (m, k) {
-        if (lit[k] <= 0.01) return;
-        ctx.globalAlpha = lit[k];
+        if (shown[k] <= 0.01) return;
+        ctx.globalAlpha = shown[k];
         ctx.drawImage(m.lit.img, m.left - m.lit.pad + lo, m.base - m.h - m.lit.pad, m.w + m.lit.pad * 2, m.h + m.lit.pad * 2);
       });
       ctx.globalAlpha = 1;
@@ -1537,11 +1597,28 @@
       if (textFx) drawTextFx();
 
       reflect(lo);
-      ctx.drawImage(quay, -M + lo, horizon - 3, W + M * 2, 10);
-      marks.forEach(function (m, k) { if (label[k] >= 0) drawLabel(m, label[k], lo); });
+      var qp = t < 2 ? smooth((t - 0.3) / 1.5) : 1;            // shore lights run in at the start
+      if (qp > 0) ctx.drawImage(quay, 0, 0, quay.width * qp, quay.height, -M + lo, horizon - 3, (W + M * 2) * qp, 10);
+      marks.forEach(function (m, k) { if (label[k] >= 0 && k !== hover) drawLabel(m, label[k], lo); });
+      if (hover >= 0) drawLabel(marks[hover], 1, lo, true);
 
       drawSnow([1, 2], -ptr.x * 18);
+      if (t < 1.8) {                                           // dusk turning to night as it opens
+        ctx.globalAlpha = (1 - smooth(t / 1.8)) * 0.6;
+        ctx.fillStyle = '#01040F';
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
       drawGarland();
+    }
+
+    function drawAurora() {
+      var ax = wide ? x0 - (x1 - x0) * 0.15 : -W * 0.1, aw = wide ? (W - x0) * 1.3 : W * 1.2, h = wide ? H * 0.5 : H * 0.42;
+      for (var k = 0; k < 2; k++) {
+        var sh = 1 + 0.08 * Math.sin(t * 0.3 + k * 2);
+        ctx.globalAlpha = (k ? 0.34 : 0.44) + 0.1 * Math.sin(t * (k ? 0.21 : 0.15) + k * 2);
+        ctx.drawImage(AURORA[k], ax + Math.sin(t * (k ? 0.045 : 0.06) + k * 3) * aw * 0.05 + (k ? aw * 0.1 : 0), h - h * sh, aw, h * sh);
+      }
     }
 
     // One finished picture for reduced motion and data saver.
@@ -1562,6 +1639,7 @@
       [marks[1], marks[3], marks[5]].forEach(function (m) { burst(m.cx, cityBurstY(m), 0.9); });
       for (var k = 0; k < 16; k++) update(0.035);              // let the bursts open up
       flashes = [];
+      skyFlash = 0;
     }
 
     /* ----- Loop ----- */
@@ -1614,16 +1692,30 @@
     };
     if (motion.addEventListener) motion.addEventListener('change', onMotion);
     if (isStill()) host.classList.add('hb--still');
+    spots.forEach(function (a) {
+      var i = +a.getAttribute('data-hb-spot'), off = function () { if (hover === i) setHover(-1); };
+      a.addEventListener('pointerenter', function () { setHover(i); });
+      a.addEventListener('pointerleave', off);
+      a.addEventListener('focus', function () { setHover(i); });
+      a.addEventListener('blur', off);
+    });
+    if (spots.length) host.classList.add('hb--spots');
 
     stage.addEventListener('pointermove', function (e) {
       if (!fine.matches || !W) return;
       var b = stage.getBoundingClientRect();
       ptr.tx = clamp((e.clientX - b.left) / b.width * 2 - 1, -1, 1);
       ptr.ty = clamp((e.clientY - b.top) / b.height * 2 - 1, -1, 1);
+      var px = e.clientX - b.left, py = e.clientY - b.top, dx = px - trail.x, dy = py - trail.y;
+      if (running && py < horizon && dx * dx + dy * dy > 70 && !(content && content.contains(e.target))) {
+        trail.x = px;                                          // gold dust follows the mouse
+        trail.y = py;
+        for (var k = 0; k < 2; k++) spawn(px + rand(-3, 3), py + rand(-3, 3), rand(-30, 30), rand(-40, 10), rand(0.4, 0.8), 1.1, Math.random() < 0.65 ? GOLD : WHITE, 2.5, 60);
+      }
     }, { passive: true });
     stage.addEventListener('pointerleave', function () { ptr.tx = 0; ptr.ty = 0; });
     stage.addEventListener('click', function (e) {               // a tap, not a scroll
-      if (!running || (content && content.contains(e.target))) return;
+      if (!running || (content && content.contains(e.target)) || (e.target.closest && e.target.closest('a'))) return;
       var now = performance.now();
       if (now - lastTap < 150) return;
       lastTap = now;
